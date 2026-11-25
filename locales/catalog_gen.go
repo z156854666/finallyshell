@@ -1436,24 +1436,14 @@ func (msgs Messages) CopyIntoItself() string {
 	return Catalog.Format(msgs.locale, "copyIntoItself", nil)
 }
 
-// CopyToComputer says "Copy to this computer"
+// CopyTargetDir says "A folder of that name is already there."
 // in the language the app shows.
-func CopyToComputer() string { return In(i18n.Locale()).CopyToComputer() }
+func CopyTargetDir() string { return In(i18n.Locale()).CopyTargetDir() }
 
-// CopyToComputer says "Copy to this computer"
+// CopyTargetDir says "A folder of that name is already there."
 // in the language of msgs.
-func (msgs Messages) CopyToComputer() string {
-	return Catalog.Format(msgs.locale, "copyToComputer", nil)
-}
-
-// CopyToComputerReady says "Ready: paste the copy on this computer."
-// in the language the app shows.
-func CopyToComputerReady() string { return In(i18n.Locale()).CopyToComputerReady() }
-
-// CopyToComputerReady says "Ready: paste the copy on this computer."
-// in the language of msgs.
-func (msgs Messages) CopyToComputerReady() string {
-	return Catalog.Format(msgs.locale, "copyToComputerReady", nil)
+func (msgs Messages) CopyTargetDir() string {
+	return Catalog.Format(msgs.locale, "copyTargetDir", nil)
 }
 
 // UploadAsArchive says "Upload as archive…"

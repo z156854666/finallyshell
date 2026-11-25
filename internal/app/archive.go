@@ -115,6 +115,8 @@ func transferErrorText(err error) string {
 		return locales.ArchiveNoShell()
 	case errors.Is(err, remotefs.ErrIntoItself):
 		return locales.CopyIntoItself()
+	case errors.Is(err, remotefs.ErrTargetDir):
+		return locales.CopyTargetDir()
 	}
 	return err.Error()
 }

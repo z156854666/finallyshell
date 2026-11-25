@@ -260,12 +260,8 @@ type App struct {
 	replace *replaceQuestion
 	// The file panel's dialog: a rename, a new folder or file, a delete.
 	fileDlg *fileDialog
-	// What Copy took from a file panel, for Paste (fileclip.go), and the
-	// window's services as the last frame had them, for the clipboard
-	// writes of the copies it makes for this computer, which end between
-	// frames.
+	// What Copy took from a file panel, for Paste (fileclip.go).
 	fileClip *fileClip
-	services ui.Services
 
 	// The System info popover, and what reads it (readSysInfo when nil).
 	sysInfo     sysInfoPopover
@@ -379,7 +375,6 @@ func (a *App) current() *Session {
 func (a *App) View(c *ui.Context) {
 	defer a.stopUnseenPolls()
 	defer a.placeDesktops() // the remote desktops the tabs draw (rdp.go)
-	a.services = c.Services()
 	a.retentionTick(c)
 	useTheme(c)
 	a.showNotices(c)

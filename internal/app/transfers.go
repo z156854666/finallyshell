@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path"
@@ -59,12 +60,9 @@ type transferJob struct {
 	srcSess *Session
 	as      string
 
-	// clip is the copy of the clipboard that a download makes for this
-	// computer, for a file manager to paste (fileclip.go).
-	clip *fileClip
-
 	// archive packs srcs, all in one folder, with tar on the server,
-	// over an exec channel of ssh (archive.go); src is the first.
+	// over an exec channel of ssh (archive.go); src is the first. A copy
+	// on the server that holds them runs cp over one too (fileclip.go).
 	archive bool
 	srcs    []string
 	ssh     *ssh.Client
@@ -316,9 +314,6 @@ func (a *App) run(t *transferJob) {
 			default:
 				t.state, t.err = transferFailed, err
 			}
-			if t.clip != nil {
-				a.clipStaged(t)
-			}
 			if t.dir != download {
 				a.refreshIfShowing(t.sess, t.dstDir)
 			}
@@ -365,6 +360,21 @@ func (a *App) copyFiles(ctx context.Context, t *transferJob, report remotefs.Arc
 			return "", remotefs.UploadArchive(ctx, t.ssh, t.srcs, t.dstDir, report)
 		}
 		return "", nil
+	}
+	// A copy of the server that holds it is the server's own, with cp: no
+	// bytes of it cross the network. A server that cannot make one has it
+	// made through the app, as another server's copy is.
+	if t.dir == remoteCopy && t.as != "" && t.from == t.sftp {
+		err := remotefs.CopyOnServer(ctx, t.ssh, t.src, path.Join(t.dstDir, t.as))
+		switch {
+		case err == nil:
+			return "", nil
+		case errors.Is(err, remotefs.ErrNoExec), errors.Is(err, remotefs.ErrNoCp),
+			errors.Is(err, remotefs.ErrPathsUnseen):
+			// Through the app, below.
+		default:
+			return "", err
+		}
 	}
 	total, err := t.measure(ctx)
 	if err == nil && t.dir == download {
@@ -457,18 +467,11 @@ func (a *App) transferRow(c *ui.Context, t *transferJob) {
 		if t.archive {
 			dirLabel = t.archiveLabel()
 		}
-		if t.clip != nil {
-			ic, dirLabel, dest = icons.Get("copy"), locales.CopyToComputer(), ""
-		}
-		direction := dirLabel + " → " + dest
-		if dest == "" {
-			direction = dirLabel
-		}
 		ui.Icon(c, ic).FontSize(16).TextColor(theme.TextMuted)
 		ui.Column(c).Grow(1).MinWidth(0).Gap(3).Children(func() {
 			ui.Row(c).Gap(8).Children(func() {
 				ui.Text(c, t.name()).SingleLine().Shrink(1).MinWidth(0)
-				widgets.Muted(c, direction).FontSize(11.5).SingleLine().Grow(1).MinWidth(0)
+				widgets.Muted(c, dirLabel+" → "+dest).FontSize(11.5).SingleLine().Grow(1).MinWidth(0)
 			})
 			switch t.state {
 			case transferWaiting:

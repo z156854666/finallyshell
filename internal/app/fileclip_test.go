@@ -81,33 +81,3 @@ func TestFilePanelCopyPaste(t *testing.T) {
 		t.Errorf("the panel's clip survived a copy made elsewhere: %+v", a.fileClip)
 	}
 }
-
-// Copy in the panel also fetches the files to this computer, so that a
-// file manager pastes them, while the panel's Paste still copies on the
-// server.
-func TestFilePanelCopyToComputer(t *testing.T) {
-	f := newEditorFixture(t)
-	a, tt := f.a, f.tt
-	f.menu(t, "app.yaml", locales.Copy())
-	clip := a.fileClip
-	if clip == nil || clip.stageDir == "" {
-		t.Fatalf("the clip %+v", clip)
-	}
-	local := filepath.Join(clip.stageDir, "app.yaml")
-	f.p.until(t, "the copy for this computer", func() bool {
-		if _, err := os.Stat(local); err != nil {
-			return false
-		}
-		return slices.Contains(tt.ClipboardData().Formats(), transfer.FileList)
-	})
-	if got, err := os.ReadFile(local); err != nil || string(got) != appYAML {
-		t.Fatalf("the copy for this computer holds %q %v", got, err)
-	}
-	if files, err := tt.ClipboardData().Files(); err != nil || !slices.Equal(files, []string{local}) {
-		t.Fatalf("the clipboard's files %q %v", files, err)
-	}
-
-	// Paste in the folder it came from still copies on the server.
-	f.menu(t, "app.yaml", locales.Paste())
-	f.copied(t, filepath.Join(f.dir, locales.CopyOfName("app")+".yaml"))
-}
