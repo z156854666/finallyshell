@@ -19,7 +19,7 @@ const connectAllAsk = 10
 // subfolders, in the order the tree of m shows them, its search aside:
 // the subfolders first, then the folder's own.
 func (a *App) folderHosts(m *managerState, folder string) []*config.Host {
-	t := a.newManagerTree(&managerState{sort: m.sort})
+	t := a.newManagerTree(&managerState{sort: m.hostOrder()})
 	var out []*config.Host
 	var walk func(it managerItem)
 	walk = func(it managerItem) {

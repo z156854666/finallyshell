@@ -47,8 +47,8 @@ type managerDrag []managerItem
 
 // managerState is what a tree of the saved hosts keeps while the app
 // runs: the manager's, or the main window's Connections page
-// (conntree.go), which has neither the filter, the sort nor the deleted
-// hosts.
+// (conntree.go), which has neither the filter, the deleted hosts nor a
+// sort of its own, its hosts listed by name (nameOrder).
 type managerState struct {
 	// win is the window the tree is in: WindowManager, or WindowMain for
 	// the Connections page. The editor it opens is a child of it.
@@ -65,6 +65,10 @@ type managerState struct {
 	query       string
 	filter      string // the folder shown, "" for all
 	showDeleted bool
+	// nameOrder lists the hosts by name where sort names no column: the
+	// Connections page, which has no headers to sort by, keeps them
+	// alphabetical, so that a connection renamed moves to its place.
+	nameOrder bool
 
 	opened bool // once opened, with every folder open
 	focus  bool // the tree takes the focus in the next frame
@@ -167,9 +171,18 @@ func (a *App) newManagerTree(m *managerState) *managerTree {
 		}
 	}
 	for folder, hosts := range t.hosts {
-		t.hosts[folder] = sortHosts(hosts, m.sort)
+		t.hosts[folder] = sortHosts(hosts, m.hostOrder())
 	}
 	return t
+}
+
+// hostOrder is what the tree lists its hosts by: m.sort, or the name in
+// the Connections page, which has no headers and so no sort of its own.
+func (m *managerState) hostOrder() ui.SortOrder {
+	if m.sort.Column == "" && m.nameOrder {
+		return ui.SortOrder{Column: "name"}
+	}
+	return m.sort
 }
 
 // roots are the items at the top: of the folder the filter shows, or of

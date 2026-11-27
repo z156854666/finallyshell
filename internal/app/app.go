@@ -326,7 +326,7 @@ func New(plat Platform) *App {
 		active:          -1,
 		tabsShown:       -1,
 		manager:         managerState{row: -1, win: WindowManager},
-		connTree:        managerState{row: -1, win: WindowMain},
+		connTree:        managerState{row: -1, win: WindowMain, nameOrder: true},
 		start:           startState{row: -1},
 		sideWidth:       defaultSideWidth,
 		monitorPct:      defaultMonitorPct,

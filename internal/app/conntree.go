@@ -26,7 +26,9 @@ import (
 // Each has its own managerState: what is open, chosen and searched, and
 // its questions, which this panel asks in the main window. It never shows
 // the deleted hosts, so it asks before deleting one, and has neither the
-// manager's filter nor its sort.
+// manager's filter nor its sort: with no headers to sort by, it lists the
+// hosts of a folder by name, so that a connection renamed moves to its
+// place.
 //
 // The folders open are kept in the settings (connectionTreeExpanded), on
 // this device only: by their IDs, which stay as they are renamed and moved.

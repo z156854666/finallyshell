@@ -279,12 +279,12 @@ owners' trademarks, shown only to name the program that is running.
 The bottom-left panel under the server monitor is Connections: the
 connection manager's tree of folders and connections, kept in the main
 window as MobaXterm's session tree and Xshell's Sessions pane are,
-without taking width from the terminal. It shows the names only, in the
-order the connection manager shows them unsorted, and never the deleted
-connections. A connection's tooltip shows `user@host:port` and the first
-line of its notes. A connection with a session open has a dot after its
-name, in the color of that session's dot in the session tabs: green when
-connected, yellow while connecting.
+without taking width from the terminal. It shows the names only, the
+connections of a folder by name, so that a renamed one moves to its
+place, and never the deleted connections. A connection's tooltip shows
+`user@host:port` and the first line of its notes. A connection with a
+session open has a dot after its name, in the color of that session's dot
+in the session tabs: green when connected, yellow while connecting.
 
 - Double-click a connection, or select it and press Enter, to open a
   session, in the selected tab if it is a new tab, as quick connect does.
