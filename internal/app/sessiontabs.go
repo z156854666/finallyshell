@@ -275,7 +275,11 @@ func (a *App) sessionTabMenu(row ui.Element, s *Session, closing *tabClosing) {
 			a.closeTabsMenu(m, s, closing)
 			return
 		}
-		if m.Item(locales.Reconnect()).Chosen() {
+		reconnect := locales.Reconnect()
+		if _, changed := hostKeyChanged(s.err); changed {
+			reconnect = locales.ReconnectForgetHostKey()
+		}
+		if m.Item(reconnect).Chosen() {
 			a.reconnect(s)
 		}
 		if m.Item(locales.DuplicateSession()).Chosen() {

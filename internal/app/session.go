@@ -474,6 +474,26 @@ func (s *Session) statusText() string {
 	return locales.StatusConnected()
 }
 
+// hostKeyChanged is the host key change err refused, if err is one: of the
+// host or of a jump host on the way.
+func hostKeyChanged(err error) (*sshx.HostKeyChangedError, bool) {
+	var changed *sshx.HostKeyChangedError
+	if errors.As(err, &changed) {
+		return changed, true
+	}
+	return nil, false
+}
+
+// forgetHostKey drops the known_hosts record err says changed, so that
+// connecting again asks whether to trust the key the server has now.
+func forgetHostKey(err error) error {
+	changed, ok := hostKeyChanged(err)
+	if !ok {
+		return nil
+	}
+	return sshx.ForgetHostKey(changed.File, changed.Host)
+}
+
 // describeError says err in the language the app shows.
 func describeError(err error) string {
 	var changed *sshx.HostKeyChangedError

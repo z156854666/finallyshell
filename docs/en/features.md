@@ -173,7 +173,11 @@ Options › General; 0 turns keepalives off.
 
 On the first connection to a host, a dialog shows the host key
 fingerprint. Once trusted, it is written to `finallyshell/known_hosts` in
-the config directory. A connection whose host key has changed is refused.
+the config directory. A connection whose host key has changed is refused:
+the bar over the terminal shows the key the server has now, and its
+"Delete the old record and reconnect" drops the old record of that host,
+or of the jump host on the way, and then asks for the new key as a first
+connection does.
 
 ### Bottom panel in a tab of its own
 

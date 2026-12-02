@@ -662,6 +662,16 @@ func (msgs Messages) Reconnect() string {
 	return Catalog.Format(msgs.locale, "reconnect", nil)
 }
 
+// ReconnectForgetHostKey says "Delete the old record and reconnect"
+// in the language the app shows.
+func ReconnectForgetHostKey() string { return In(i18n.Locale()).ReconnectForgetHostKey() }
+
+// ReconnectForgetHostKey says "Delete the old record and reconnect"
+// in the language of msgs.
+func (msgs Messages) ReconnectForgetHostKey() string {
+	return Catalog.Format(msgs.locale, "reconnectForgetHostKey", nil)
+}
+
 // DuplicateSession says "Duplicate session"
 // in the language the app shows.
 func DuplicateSession() string { return In(i18n.Locale()).DuplicateSession() }

@@ -31,6 +31,8 @@ var (
 
 // HostKeyChangedError is a host whose key is not the one known_hosts has.
 type HostKeyChangedError struct {
+	// Host is the host whose key changed, as dialed: host:port.
+	Host        string
 	Fingerprint string
 	File        string
 }
@@ -111,7 +113,7 @@ func hostKeyCallback(opts Options) (ssh.HostKeyCallback, error) {
 			return err
 		}
 		if len(keyErr.Want) > 0 {
-			return &HostKeyChangedError{Fingerprint: ssh.FingerprintSHA256(key), File: path}
+			return &HostKeyChangedError{Host: hostname, Fingerprint: ssh.FingerprintSHA256(key), File: path}
 		}
 		if opts.AskHostKey == nil {
 			return ErrHostKeyRejected
@@ -136,6 +138,65 @@ func hostKeyCallback(opts Options) (ssh.HostKeyCallback, error) {
 		_, err = fmt.Fprintln(out, knownhosts.Line([]string{knownhosts.Normalize(hostname)}, key))
 		return err
 	}, nil
+}
+
+// ForgetHostKey forgets host in the known_hosts file at path, a host key
+// change was refused for: connecting again then asks whether to trust the
+// key the server has now. host is the one HostKeyChangedError.Host has.
+func ForgetHostKey(path, host string) error {
+	knownHostsMu.Lock()
+	defer knownHostsMu.Unlock()
+	data, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	name := knownhosts.Normalize(host)
+	lines := strings.Split(string(data), "\n")
+	kept := make([]string, 0, len(lines))
+	for _, line := range lines {
+		if rest, keep := forgetInKnownHostsLine(line, name); keep {
+			kept = append(kept, rest)
+		}
+	}
+	if len(kept) == len(lines) {
+		return nil // nothing to forget
+	}
+	return os.WriteFile(path, []byte(strings.Join(kept, "\n")), 0o600)
+}
+
+// forgetInKnownHostsLine takes name, as knownhosts.Normalize writes it, out
+// of a known_hosts line's patterns, which a marker may precede and commas
+// separate: it returns the line without it, and whether to keep the line.
+func forgetInKnownHostsLine(line, name string) (string, bool) {
+	fields := strings.Fields(line)
+	if len(fields) == 0 || strings.HasPrefix(fields[0], "#") {
+		return line, true
+	}
+	i := 0 // the field of the patterns
+	if strings.HasPrefix(fields[i], "@") {
+		i++
+		if len(fields) <= i {
+			return line, true
+		}
+	}
+	var kept []string
+	patterns := strings.Split(fields[i], ",")
+	for _, p := range patterns {
+		if p != name {
+			kept = append(kept, p)
+		}
+	}
+	switch {
+	case len(kept) == len(patterns):
+		return line, true
+	case len(kept) == 0:
+		return "", false
+	}
+	at := strings.Index(line, fields[i])
+	return line[:at] + strings.Join(kept, ",") + line[at+len(fields[i]):], true
 }
 
 // authMethods are the ways h logs in. With an agent, the agent's

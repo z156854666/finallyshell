@@ -580,6 +580,12 @@ func (a *App) reconnect(s *Session) {
 		a.askSecret(need, func() { a.reconnect(s) })
 		return
 	}
+	// Connecting again to a host whose key changed, which the banner said,
+	// means trusting the key it has now: forget the old record, and the
+	// question for a new key follows.
+	if err := forgetHostKey(s.err); err != nil {
+		a.notify(err.Error())
+	}
 	// The panes keep what they show while it connects, above the new
 	// shells' output, rather than showing an empty screen (restore.go).
 	s.disconnectForReconnect()

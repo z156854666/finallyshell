@@ -78,8 +78,16 @@ func (a *App) statusBanner(c *ui.Context, s *Session) {
 		if s.status != statusConnecting && isAgentError(s.err) && ui.Button(c, locales.AgentSettings()).Clicked() {
 			a.openAgentSettings()
 		}
-		if s.status != statusConnecting && ui.Button(c, locales.Reconnect()).Clicked() {
-			a.reconnect(s)
+		if s.status != statusConnecting {
+			// The key the server has now, and the record of the old one:
+			// reconnecting says so rather than failing the same way.
+			label := locales.Reconnect()
+			if _, changed := hostKeyChanged(s.err); changed {
+				label = locales.ReconnectForgetHostKey()
+			}
+			if ui.Button(c, label).Clicked() {
+				a.reconnect(s)
+			}
 		}
 	})
 }
